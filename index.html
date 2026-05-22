@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitality Compass</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-compass"></i>
+                <h2>Vitality Compass</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-link active"><i class="fa-solid fa-list-check"></i> Quản lý Công việc</a>
+                <a href="hr-dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> HR & Ops Dashboard</a>
+            </nav>
+            
+            <div class="controls">
+                <button id="connect-btn" class="btn primary-btn"><i class="fa-solid fa-folder-open"></i> Kết nối Thư mục</button>
+                <button id="refresh-btn" class="btn secondary-btn" disabled><i class="fa-solid fa-rotate-right"></i> Làm mới</button>
+            </div>
+
+            <div class="status-panel">
+                <h3><i class="fa-solid fa-chart-line"></i> Tiến độ ngày</h3>
+                <div class="progress-container">
+                    <div class="progress-bar" id="daily-progress"></div>
+                </div>
+                <div class="progress-text" id="progress-text">0 / 0 hoàn thành</div>
+            </div>
+
+            <div class="radar-panel">
+                <h3><i class="fa-solid fa-satellite-dish"></i> Quân bình năng lượng</h3>
+                <canvas id="radarChart"></canvas>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Chào ngày mới tĩnh tại 🌿</h1>
+                <p>Khởi tâm định hướng, mọi việc tựu thành.</p>
+            </header>
+
+            <div id="content-area" class="content-area hidden">
+                <div class="grid-container">
+                    <!-- Column 1: Focus & Notebook -->
+                    <div class="column">
+                        <section class="card focus-card">
+                            <h2><i class="fa-solid fa-bullseye"></i> Tiêu Điểm Tựu Thành</h2>
+                            <p class="subtitle">3 việc cốt lõi chiếm 80% năng lượng</p>
+                            <div class="task-list" id="focus-tasks" data-file="Task Systems.md" data-section="## 🎯 Tiêu Điểm Tựu Thành (Top 3 Priorities)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm tiêu điểm..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+
+                        <section class="card routine-card">
+                            <h2><i class="fa-solid fa-rotate"></i> Nhịp Điệu Hàng Ngày</h2>
+                            <div class="routine-list" id="routine-tasks" data-file="Routine.md" data-section="## 🌅 Hàng ngày (Daily)"></div>
+                        </section>
+
+                        <section class="card notebook-card">
+                            <h2><i class="fa-solid fa-lightbulb"></i> Trạm Nháp & Ý Tưởng</h2>
+                            <div class="notebook-tabs">
+                                <button class="tab-btn active" data-target="ideas-list">Ý tưởng</button>
+                                <button class="tab-btn" data-target="urgent-today-list">Gấp hôm nay</button>
+                                <button class="tab-btn" data-target="urgent-tmr-list">Gấp ngày mai</button>
+                            </div>
+                            
+                            <div id="ideas-list" class="tab-content active">
+                                <div class="task-list" data-file="Notebook.md" data-section="## 💡 Ý tưởng đột xuất (Ideas)"></div>
+                                <div class="add-task">
+                                    <input type="text" placeholder="Thêm ý tưởng..." class="task-input">
+                                    <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div id="urgent-today-list" class="tab-content">
+                                <div class="task-list" data-file="Notebook.md" data-section="### 🚨 Gấp trong hôm nay"></div>
+                                <div class="add-task">
+                                    <input type="text" placeholder="Thêm việc gấp..." class="task-input">
+                                    <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+
+                            <div id="urgent-tmr-list" class="tab-content">
+                                <div class="task-list" data-file="Notebook.md" data-section="### 🌅 Gấp trong ngày mai"></div>
+                                <div class="add-task">
+                                    <input type="text" placeholder="Thêm việc ngày mai..." class="task-input">
+                                    <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Column 2: 5 Categories -->
+                    <div class="column">
+                        <section class="card category-card">
+                            <h2><i class="fa-solid fa-pen-nib"></i> Creating (Sáng tạo)</h2>
+                            <div class="task-list" id="creating-tasks" data-file="Task Systems.md" data-section="## ✍️ Creating (Sáng tạo, sản xuất)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm việc..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+
+                        <section class="card category-card">
+                            <h2><i class="fa-solid fa-magnifying-glass"></i> Reviewing (Kiểm duyệt)</h2>
+                            <div class="task-list" id="reviewing-tasks" data-file="Task Systems.md" data-section="## 🔍 Reviewing (Kiểm duyệt, phê duyệt)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm việc..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+
+                        <section class="card category-card">
+                            <h2><i class="fa-solid fa-link"></i> Connecting (Kết nối)</h2>
+                            <div class="task-list" id="connecting-tasks" data-file="Task Systems.md" data-section="## 🔗 Connecting (Chuyển tiếp, kết nối)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm việc..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+
+                        <section class="card category-card">
+                            <h2><i class="fa-solid fa-users"></i> Presencing (Hiện diện)</h2>
+                            <div class="task-list" id="presencing-tasks" data-file="Task Systems.md" data-section="## 🗣️ Presencing (Hiện diện, tương tác)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm việc..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+
+                        <section class="card category-card">
+                            <h2><i class="fa-solid fa-om"></i> Contemplating (Chiêm nghiệm)</h2>
+                            <div class="task-list" id="contemplating-tasks" data-file="Task Systems.md" data-section="## 🧘 Contemplating (Chiêm nghiệm)"></div>
+                            <div class="add-task">
+                                <input type="text" placeholder="Thêm việc..." class="task-input">
+                                <button class="add-btn"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <div id="welcome-message" class="welcome-message">
+                <i class="fa-regular fa-compass"></i>
+                <h2>Hãy kết nối Thư mục LDN PA</h2>
+                <p>Nhấn nút "Kết nối Thư mục" ở bên trái để bắt đầu dòng chảy công việc.</p>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

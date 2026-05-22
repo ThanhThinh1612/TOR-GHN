@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRBP Task Manager — Logistics</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="hrbp-task.css">
+</head>
+<body>
+
+<!-- ===== OVERDUE ALERT MODAL ===== -->
+<div id="overdueModal" class="modal-backdrop" style="display:none">
+  <div class="modal-box alert-box">
+    <div class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h3>Cảnh Báo Quá Hạn!</h3>
+    <p id="overdueMsg"></p>
+    <button class="btn btn-red" onclick="closeModal('overdueModal')">Đã Hiểu</button>
+  </div>
+</div>
+
+<!-- ===== TASK FORM MODAL ===== -->
+<div id="taskModal" class="modal-backdrop" style="display:none">
+  <div class="modal-box form-box">
+    <div class="modal-head">
+      <h3 id="formTitle"><i class="fa-solid fa-pen-to-square"></i> Thêm Công Việc</h3>
+      <button class="close-btn" onclick="closeModal('taskModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="taskForm" onsubmit="saveTask(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-col-full">
+          <label>Tên công việc <span class="req">*</span></label>
+          <input type="text" id="fName" placeholder="Nhập tên công việc..." required>
+        </div>
+        <div class="form-col-full">
+          <label>Mô tả ngắn</label>
+          <textarea id="fDesc" rows="2" placeholder="Mô tả..."></textarea>
+        </div>
+        <div>
+          <label>Mức độ ưu tiên <span class="req">*</span></label>
+          <select id="fPriority" required>
+            <option value="urgent">🔴 Gấp</option>
+            <option value="normal">🟡 Chưa gấp</option>
+            <option value="later">🔵 Lên lịch sau</option>
+          </select>
+        </div>
+        <div>
+          <label>Trạng thái</label>
+          <select id="fStatus">
+            <option value="todo">Chưa làm</option>
+            <option value="doing">Đang làm</option>
+            <option value="waiting">Chờ phối hợp</option>
+            <option value="done">Hoàn thành</option>
+          </select>
+        </div>
+        <div>
+          <label>Deadline <span class="req">*</span></label>
+          <input type="datetime-local" id="fDeadline" required>
+        </div>
+        <div>
+          <label>Phòng ban liên quan</label>
+          <input type="text" id="fDept" placeholder="VD: HRBP, OE, Finance...">
+        </div>
+        <div>
+          <label>Người phụ trách chính</label>
+          <input type="text" id="fOwner" placeholder="Họ tên...">
+        </div>
+        <div>
+          <label>Người phối hợp</label>
+          <input type="text" id="fCollab" placeholder="Phân cách bằng dấu phẩy...">
+        </div>
+        <div class="form-col-full">
+          <label>Ghi chú</label>
+          <textarea id="fNote" rows="2" placeholder="Ghi chú thêm..."></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('taskModal')">Hủy</button>
+        <button type="submit" class="btn btn-red"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== DETAIL MODAL ===== -->
+<div id="detailModal" class="modal-backdrop" style="display:none">
+  <div class="modal-box detail-box">
+    <div class="modal-head">
+      <h3 id="dtTitle"></h3>
+      <button class="close-btn" onclick="closeModal('detailModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="dtBody"></div>
+    <div class="form-actions" id="dtActions"></div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo"><i class="fa-solid fa-truck-fast"></i></div>
+      <div>
+        <div class="brand-title">HRBP Task Manager</div>
+        <div class="brand-sub">Quản lý công việc — Phòng Đối Tác Nhân Sự</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat" id="hstatTotal"><span class="hstat-num" id="numTotal">0</span><span class="hstat-lbl">Tổng việc</span></div>
+      <div class="hstat overdue" id="hstatOverdue"><span class="hstat-num" id="numOverdue">0</span><span class="hstat-lbl">Quá hạn</span></div>
+      <div class="hstat today" id="hstatToday"><span class="hstat-num" id="numToday">0</span><span class="hstat-lbl">Hôm nay</span></div>
+    </div>
+    <div class="header-right">
+      <div class="datetime-display">
+        <div id="clockTime" class="clock-time"></div>
+        <div id="clockDate" class="clock-date"></div>
+      </div>
+      <button class="icon-btn" id="darkToggle" onclick="toggleDark()" title="Chế độ tối/sáng">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-strip">
+    <div class="kpi-card urgent-card">
+      <div class="kpi-icon"><i class="fa-solid fa-fire"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-num" id="kpiUrgent">0</div>
+        <div class="kpi-label">Việc Gấp</div>
+        <div class="kpi-sub" id="kpiUrgentSub"></div>
+      </div>
+    </div>
+    <div class="kpi-card normal-card">
+      <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-num" id="kpiNormal">0</div>
+        <div class="kpi-label">Chưa Gấp</div>
+        <div class="kpi-sub" id="kpiNormalSub"></div>
+      </div>
+    </div>
+    <div class="kpi-card later-card">
+      <div class="kpi-icon"><i class="fa-solid fa-calendar-days"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-num" id="kpiLater">0</div>
+        <div class="kpi-label">Lên Lịch Sau</div>
+        <div class="kpi-sub">Chưa đến hạn</div>
+      </div>
+    </div>
+    <div class="kpi-card done-card">
+      <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-num" id="kpiDone">0</div>
+        <div class="kpi-label">Hoàn Thành</div>
+        <div class="kpi-sub">Trong tuần này</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button class="btn btn-red" onclick="openAddForm()">
+        <i class="fa-solid fa-plus"></i> Thêm Việc Mới
+      </button>
+      <button class="btn btn-ghost" onclick="exportCSV()">
+        <i class="fa-solid fa-download"></i> Xuất CSV
+      </button>
+    </div>
+    <div class="toolbar-filters">
+      <select id="filterPriority" onchange="applyFilters()">
+        <option value="">Tất cả ưu tiên</option>
+        <option value="urgent">🔴 Gấp</option>
+        <option value="normal">🟡 Chưa gấp</option>
+        <option value="later">🔵 Lên lịch sau</option>
+      </select>
+      <select id="filterStatus" onchange="applyFilters()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="todo">Chưa làm</option>
+        <option value="doing">Đang làm</option>
+        <option value="waiting">Chờ phối hợp</option>
+        <option value="done">Hoàn thành</option>
+      </select>
+      <input type="text" id="searchBox" placeholder="🔍 Tìm kiếm..." oninput="applyFilters()">
+    </div>
+    <div class="view-toggle">
+      <button class="vbtn active" id="vbtn-kanban" onclick="switchView('kanban')"><i class="fa-solid fa-columns"></i> Kanban</button>
+      <button class="vbtn" id="vbtn-list" onclick="switchView('list')"><i class="fa-solid fa-list"></i> Danh sách</button>
+      <button class="vbtn" id="vbtn-calendar" onclick="switchView('calendar')"><i class="fa-solid fa-calendar"></i> Lịch</button>
+    </div>
+  </div>
+
+  <!-- ===== KANBAN VIEW ===== -->
+  <div id="view-kanban" class="view-area active">
+    <div class="kanban-board">
+      <div class="kanban-col" id="col-urgent" ondragover="dragOver(event)" ondrop="drop(event,'urgent')">
+        <div class="col-head urgent-head"><i class="fa-solid fa-fire"></i> VIỆC GẤP <span class="col-badge" id="badge-urgent">0</span></div>
+        <div class="col-cards" id="cards-urgent"></div>
+      </div>
+      <div class="kanban-col" id="col-normal" ondragover="dragOver(event)" ondrop="drop(event,'normal')">
+        <div class="col-head normal-head"><i class="fa-solid fa-clock"></i> CHƯA GẤP <span class="col-badge" id="badge-normal">0</span></div>
+        <div class="col-cards" id="cards-normal"></div>
+      </div>
+      <div class="kanban-col" id="col-later" ondragover="dragOver(event)" ondrop="drop(event,'later')">
+        <div class="col-head later-head"><i class="fa-solid fa-calendar-days"></i> LÊN LỊCH SAU <span class="col-badge" id="badge-later">0</span></div>
+        <div class="col-cards" id="cards-later"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LIST VIEW ===== -->
+  <div id="view-list" class="view-area">
+    <div class="list-container">
+      <table class="task-table" id="taskTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('name')">Tên Công Việc <i class="fa-solid fa-sort"></i></th>
+            <th onclick="sortTable('priority')">Ưu Tiên <i class="fa-solid fa-sort"></i></th>
+            <th onclick="sortTable('status')">Trạng Thái <i class="fa-solid fa-sort"></i></th>
+            <th onclick="sortTable('deadline')">Deadline <i class="fa-solid fa-sort"></i></th>
+            <th>Người Phụ Trách</th>
+            <th>Phối Hợp</th>
+            <th>Thao Tác</th>
+          </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR VIEW ===== -->
+  <div id="view-calendar" class="view-area">
+    <div class="calendar-container">
+      <div class="cal-nav">
+        <button class="icon-btn" onclick="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
+        <h2 id="calTitle"></h2>
+        <button class="icon-btn" onclick="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="cal-grid-head">
+        <div>CN</div><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+</div><!-- end app-shell -->
+
+<script src="hrbp-task.js"></script>
+</body>
+</html>

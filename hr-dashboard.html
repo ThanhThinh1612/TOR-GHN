@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Logistics Intelligence Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="hr-new.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Top Alert Banner -->
+    <div id="topWarningBanner" class="alert-banner">
+        <div class="alert-banner-inner">
+            <div class="alert-pulse"></div>
+            <i class="fa-solid fa-satellite-dish"></i>
+            <span id="bannerText">Đang phân tích dữ liệu...</span>
+        </div>
+        <button onclick="document.getElementById('topWarningBanner').style.display='none'">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="shell">
+        <!-- Sidebar -->
+        <aside class="side-nav">
+            <div class="brand">
+                <div class="brand-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+                <div class="brand-text">
+                    <span class="brand-name">HR Intelligence</span>
+                    <span class="brand-sub">Logistics Dashboard</span>
+                </div>
+            </div>
+
+            <!-- Mini KPI Sidebar -->
+            <div class="side-kpis">
+                <div class="side-kpi-item" id="sideKpi1">
+                    <div class="skpi-icon red"><i class="fa-solid fa-user-minus"></i></div>
+                    <div class="skpi-info">
+                        <div class="skpi-val" id="skpi-attrition-t5">—</div>
+                        <div class="skpi-label">TL Nghỉ T5 TB</div>
+                    </div>
+                </div>
+                <div class="side-kpi-item" id="sideKpi2">
+                    <div class="skpi-icon blue"><i class="fa-solid fa-users"></i></div>
+                    <div class="skpi-info">
+                        <div class="skpi-val" id="skpi-fulfill">—</div>
+                        <div class="skpi-label">TL Đáp Ứng</div>
+                    </div>
+                </div>
+                <div class="side-kpi-item" id="sideKpi3">
+                    <div class="skpi-icon green"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="skpi-info">
+                        <div class="skpi-val" id="skpi-hired">—</div>
+                        <div class="skpi-label">Tổng Tuyển 30D</div>
+                    </div>
+                </div>
+                <div class="side-kpi-item" id="sideKpi4">
+                    <div class="skpi-icon orange"><i class="fa-solid fa-door-open"></i></div>
+                    <div class="skpi-info">
+                        <div class="skpi-val" id="skpi-quit">—</div>
+                        <div class="skpi-label">Tổng Nghỉ 30D</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="side-menu">
+                <div class="menu-label">PHÂN TÍCH</div>
+                <button class="menu-item active" data-tab="tab-overview">
+                    <i class="fa-solid fa-gauge-high"></i><span>Tổng Quan KPI</span>
+                </button>
+                <div class="menu-label mt">LOWLIGHT</div>
+                <button class="menu-item" data-tab="tab-lowlight-region">
+                    <i class="fa-solid fa-earth-asia"></i><span>Theo Vùng</span>
+                </button>
+                <button class="menu-item" data-tab="tab-lowlight-province">
+                    <i class="fa-solid fa-map-location-dot"></i><span>Theo Tỉnh</span>
+                </button>
+                <button class="menu-item" data-tab="tab-lowlight-am">
+                    <i class="fa-solid fa-user-tie"></i><span>Theo AM</span>
+                </button>
+                <button class="menu-item" data-tab="tab-lowlight-hub">
+                    <i class="fa-solid fa-store"></i><span>Theo Bưu Cục</span>
+                    <span class="badge-dot red"></span>
+                </button>
+                <div class="menu-label mt">CHI TIẾT</div>
+                <button class="menu-item" data-tab="tab-hiring">
+                    <i class="fa-solid fa-people-arrows"></i><span>Tuyển vs Nghỉ</span>
+                </button>
+                <button class="menu-item" data-tab="tab-tenure">
+                    <i class="fa-solid fa-clock-rotate-left"></i><span>Thâm Niên</span>
+                </button>
+            </nav>
+
+            <div class="side-footer">
+                <div class="update-time"><i class="fa-solid fa-circle-check text-green"></i> Dữ liệu: 10/05/2026</div>
+                <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Quay lại Trang chủ</a>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <main class="main-area">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-title">
+                    <h1 id="currentPageTitle">Tổng Quan KPI</h1>
+                    <p id="currentPageSub">Toàn quốc · Cập nhật 10/05/2026</p>
+                </div>
+                <!-- Global Filters -->
+                <div class="topbar-filters">
+                    <div class="filter-chip">
+                        <i class="fa-solid fa-map"></i>
+                        <select id="filterRegion"><option value="ALL">Tất cả Vùng</option></select>
+                    </div>
+                    <div class="filter-chip">
+                        <i class="fa-solid fa-city"></i>
+                        <select id="filterProvince"><option value="ALL">Tất cả Tỉnh</option></select>
+                    </div>
+                    <div class="filter-chip">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <select id="filterAM"><option value="ALL">Tất cả AM</option></select>
+                    </div>
+                    <div class="filter-chip">
+                        <i class="fa-solid fa-store"></i>
+                        <select id="filterHubSelect"><option value="ALL">Tất cả Bưu cục</option></select>
+                    </div>
+                    <button id="resetFiltersBtn" class="reset-btn" title="Reset bộ lọc">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+
+                <!-- ===== TAB: OVERVIEW ===== -->
+                <div id="tab-overview" class="tab-pane active">
+                    <!-- KPI Cards -->
+                    <div class="kpi-row">
+                        <div class="kpi-glass">
+                            <div class="kpi-glass-icon blue"><i class="fa-solid fa-users"></i></div>
+                            <div class="kpi-glass-body">
+                                <div class="kpi-glass-val" id="kpi-headcount">— / —</div>
+                                <div class="kpi-glass-label">SLNV Hiện Tại / Định Biên</div>
+                                <div class="kpi-glass-sub">Đáp ứng: <strong id="kpi-fulfillment-rate">—</strong></div>
+                            </div>
+                            <div class="kpi-glass-glow blue-glow"></div>
+                        </div>
+                        <div class="kpi-glass">
+                            <div class="kpi-glass-icon green"><i class="fa-solid fa-user-plus"></i></div>
+                            <div class="kpi-glass-body">
+                                <div class="kpi-glass-val" id="kpi-hiring">— / — / —</div>
+                                <div class="kpi-glass-label">Tuyển Mới (7D / 14D / 30D)</div>
+                                <div class="kpi-glass-sub">Nhân sự vào mới</div>
+                            </div>
+                            <div class="kpi-glass-glow green-glow"></div>
+                        </div>
+                        <div class="kpi-glass">
+                            <div class="kpi-glass-icon red"><i class="fa-solid fa-user-minus"></i></div>
+                            <div class="kpi-glass-body">
+                                <div class="kpi-glass-val" id="kpi-attrition">— / — / —</div>
+                                <div class="kpi-glass-label">Nghỉ Việc (7D / 14D / 30D)</div>
+                                <div class="kpi-glass-sub">Nhân sự rời đi</div>
+                            </div>
+                            <div class="kpi-glass-glow red-glow"></div>
+                        </div>
+                        <div class="kpi-glass">
+                            <div class="kpi-glass-icon orange"><i class="fa-solid fa-chart-pie"></i></div>
+                            <div class="kpi-glass-body">
+                                <div class="kpi-glass-val" id="kpi-attrition-rate">—% / —%</div>
+                                <div class="kpi-glass-label">Tỷ Lệ Nghỉ (T4 / T5)</div>
+                                <div class="kpi-glass-sub">Trung bình toàn quốc</div>
+                            </div>
+                            <div class="kpi-glass-glow orange-glow"></div>
+                        </div>
+                    </div>
+                    <!-- Charts -->
+                    <div class="charts-row">
+                        <div class="glass-card chart-card">
+                            <div class="card-head">
+                                <h3>Nghỉ Việc Theo Thâm Niên <span class="period-tag">01/05 - 10/05</span></h3>
+                            </div>
+                            <canvas id="attritionTenureChart" height="220"></canvas>
+                        </div>
+                        <div class="glass-card chart-card">
+                            <div class="card-head">
+                                <h3>Năng Suất Giao <span class="period-tag">13/04 - 10/05</span></h3>
+                            </div>
+                            <canvas id="productivityChart" height="220"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: REGION ===== -->
+                <div id="tab-lowlight-region" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="card-head">
+                            <h3><span class="dot red"></span> Top 5 Vùng — Điểm Rủi Ro Cao Nhất</h3>
+                            <p class="card-desc">Đánh giá tổng hợp: Tỷ lệ nghỉ T5 · Tỷ lệ đáp ứng · Năng suất · Chênh lệch Nghỉ - Tuyển</p>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt" id="tableRegion">
+                                <thead><tr>
+                                    <th>Vùng</th>
+                                    <th data-sort="attritionT5">TL Nghỉ T5 <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="fulfillment">TL Đáp Ứng <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="productivity">NS >3T <i class="fa-solid fa-sort"></i></th>
+                                    <th>Nghỉ&gt;Tuyển 7D</th>
+                                    <th>Nghỉ&gt;Tuyển 14D</th>
+                                    <th>Nghỉ&gt;Tuyển 30D</th>
+                                    <th data-sort="score">🎯 Điểm RR <i class="fa-solid fa-sort"></i></th>
+                                </tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: PROVINCE ===== -->
+                <div id="tab-lowlight-province" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="card-head">
+                            <h3><span class="dot red"></span> Top 10 Tỉnh — Điểm Rủi Ro Cao Nhất</h3>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt" id="tableProvince">
+                                <thead><tr>
+                                    <th>Tỉnh</th>
+                                    <th>Vùng</th>
+                                    <th data-sort="attritionT5">TL Nghỉ T5 <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="fulfillment">TL Đáp Ứng <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="productivity">NS >3T <i class="fa-solid fa-sort"></i></th>
+                                    <th>Nghỉ&gt;Tuyển 7D</th>
+                                    <th>Nghỉ&gt;Tuyển 30D</th>
+                                    <th data-sort="score">🎯 Điểm RR <i class="fa-solid fa-sort"></i></th>
+                                </tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: AM ===== -->
+                <div id="tab-lowlight-am" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="card-head">
+                            <h3><span class="dot orange"></span> Top 10 AM — Điểm Rủi Ro Cao Nhất</h3>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt" id="tableAM">
+                                <thead><tr>
+                                    <th>AM</th>
+                                    <th>Tỉnh</th>
+                                    <th data-sort="attritionT5">TL Nghỉ T5 <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="fulfillment">TL Đáp Ứng <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="productivity">NS >3T <i class="fa-solid fa-sort"></i></th>
+                                    <th>Nghỉ&gt;Tuyển 30D</th>
+                                    <th data-sort="score">🎯 Điểm RR <i class="fa-solid fa-sort"></i></th>
+                                </tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: HUB (Enhanced) ===== -->
+                <div id="tab-lowlight-hub" class="tab-pane">
+                    <!-- Summary Stat Row -->
+                    <div class="stat-row">
+                        <div class="stat-chip red-chip">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <div><span id="hubCriticalCount">—</span> Bưu cục <b>Nghỉ > Tuyển</b></div>
+                        </div>
+                        <div class="stat-chip orange-chip">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div><span id="hubWarningCount">—</span> Bưu cục <b>Đáp ứng &lt; 80%</b></div>
+                        </div>
+                        <div class="stat-chip blue-chip">
+                            <i class="fa-solid fa-user-clock"></i>
+                            <div><span id="hubTenureCount">—</span> Bưu cục <b>Thâm niên &lt; 50%</b></div>
+                        </div>
+                        <div class="stat-chip green-chip">
+                            <i class="fa-solid fa-list-ol"></i>
+                            <div><span id="hubTotalShown">—</span> Bưu cục <b>đang hiển thị</b></div>
+                        </div>
+                    </div>
+
+                    <!-- Criteria Filter Pills -->
+                    <div class="criteria-pills" id="hubCriteriaTabs">
+                        <button class="cpill active" data-criteria="score">🏆 Tổng hợp</button>
+                        <button class="cpill" data-criteria="attritionT5">📉 Nghỉ T5 Cao</button>
+                        <button class="cpill" data-criteria="fulfillment_asc">👥 Đáp Ứng Thấp</button>
+                        <button class="cpill" data-criteria="productivity">⚡ Năng Suất Thấp</button>
+                        <button class="cpill" data-criteria="diff30">⚠️ Nghỉ > Tuyển 30D</button>
+                        <button class="cpill" data-criteria="tenurePct_asc">🕐 Thâm Niên &lt; 50%</button>
+                    </div>
+
+                    <!-- Table Controls -->
+                    <div class="tbl-controls glass-card" style="padding: 14px 20px; margin-bottom: 12px; flex-direction: row; display: flex; align-items: center; gap: 20px;">
+                        <label style="display:flex;align-items:center;gap:10px;font-size:0.88rem;">
+                            Hiển thị:
+                            <select id="hubTopLimit" class="ctrl-select">
+                                <option value="10">Top 10</option>
+                                <option value="20">Top 20</option>
+                                <option value="30" selected>Top 30</option>
+                                <option value="50">Top 50</option>
+                                <option value="999">Tất cả</option>
+                            </select>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;">
+                            <input type="checkbox" id="hubOnlyBad" checked style="accent-color:#f97316;width:16px;height:16px;">
+                            Chỉ hiện bưu cục có vấn đề
+                        </label>
+                    </div>
+
+                    <div class="glass-card" style="padding:0; overflow:hidden;">
+                        <div class="card-head" style="padding: 16px 20px;">
+                            <h3><span class="dot red"></span> Danh Sách Bưu Cục Tệ Nhất</h3>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt table-hub-detail" id="tableHub">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Bưu Cục</th>
+                                        <th>Vùng</th>
+                                        <th>Tỉnh</th>
+                                        <th>AM</th>
+                                        <th data-sort="attritionT5">TL Nghỉ T5 <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="attritionT4">TL Nghỉ T4 <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="fulfillment">Đáp Ứng <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="soThieu">Thiếu <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="productivity">NS >3T <i class="fa-solid fa-sort"></i></th>
+                                        <th>T7D: Tuyển</th><th>T7D: Nghỉ</th><th>Lệch 7D</th>
+                                        <th>T14D: Tuyển</th><th>T14D: Nghỉ</th><th>Lệch 14D</th>
+                                        <th>T30D: Tuyển</th><th>T30D: Nghỉ</th><th>Lệch 30D</th>
+                                        <th data-sort="slnv">SLNV <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="tenurePct">% >3T <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="score">🎯 Điểm RR <i class="fa-solid fa-sort"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: HIRING vs ATTRITION ===== -->
+                <div id="tab-hiring" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="card-head">
+                            <h3><span class="dot blue"></span> So Sánh Tuyển Mới vs Nghỉ Việc</h3>
+                            <div class="pill-group view-toggles">
+                                <button class="pill active" data-view="hub">Bưu Cục</button>
+                                <button class="pill" data-view="am">AM</button>
+                                <button class="pill" data-view="province">Tỉnh</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt" id="tableHiring">
+                                <thead>
+                                    <tr>
+                                        <th id="thHiringEntity" rowspan="2">Bưu Cục</th>
+                                        <th colspan="3" class="group-head group-7d">7 Ngày</th>
+                                        <th colspan="3" class="group-head group-14d">14 Ngày</th>
+                                        <th colspan="3" class="group-head group-30d">30 Ngày</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="col-hire">Tuyển</th><th class="col-quit">Nghỉ</th><th>Lệch</th>
+                                        <th class="col-hire">Tuyển</th><th class="col-quit">Nghỉ</th><th>Lệch</th>
+                                        <th class="col-hire">Tuyển</th><th class="col-quit">Nghỉ</th><th>Lệch</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== TAB: TENURE ===== -->
+                <div id="tab-tenure" class="tab-pane">
+                    <div class="glass-card">
+                        <div class="card-head">
+                            <h3><span class="dot orange"></span> Phân Tích Thâm Niên — Cảnh Báo &lt; 50%</h3>
+                            <div class="pill-group view-toggles">
+                                <button class="pill active" data-view="hub">Bưu Cục</button>
+                                <button class="pill" data-view="am">AM</button>
+                                <button class="pill" data-view="province">Tỉnh</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="dt" id="tableTenure">
+                                <thead><tr>
+                                    <th id="thTenureEntity">Bưu Cục</th>
+                                    <th data-sort="total">Tổng NV <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="under3m">SL &lt;3T <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="over3m">SL &gt;3T <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="pct">% &gt;3T <i class="fa-solid fa-sort"></i></th>
+                                    <th data-sort="gap">Thiếu so với 50% <i class="fa-solid fa-sort"></i></th>
+                                </tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end page-content -->
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="hr-dashboard.js"></script>
+</body>
+</html>
